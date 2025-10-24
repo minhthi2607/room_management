@@ -1,0 +1,201 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<th:block th:replace="~{fragments/header :: main-header}"></th:block>
+<body>
+<div class="wrapper">
+    <th:block th:replace="~{fragments/sidebar :: main-sidebar}"></th:block>
+    <div class="main">
+        <nav class="navbar navbar-expand navbar-light navbar-bg">
+        </nav>
+        <main class="content">
+            <div class="container-fluid p-0">
+                <div th:if="${success}" class="alert alert-success" role="alert">
+                    <p th:text="${success}"></p>
+                </div>
+
+                <div th:if="${error}" class="alert alert-danger" role="alert">
+                    <p th:text="${error}"></p>
+                </div>
+                <div class="d-flex justify-content-between">
+                    <h1>Thông tin phòng</h1>
+                    <button type="button"
+                            class="btn btn-success"
+                            data-bs-toggle="modal"
+                            data-bs-target="#addHistoryModal">
+                        + Thêm lịch sử thu tiền
+                    </button>
+                </div>
+                <div class="row mt-3">
+                    <div class="col-12">
+                        <div class="card flex-fill">
+                            <div class="card-body">
+                                <table class="table">
+                                    <tr>
+                                        <th>Tên phòng:</th>
+                                        <td th:text="${room.name}"></td>
+                                    </tr>
+                                    <tr>
+                                        <th>Giá phòng:</th>
+                                        <td th:text="|${#numbers.formatDecimal(room.price, 0, 'COMMA', 0, 'POINT')} VND|"></td>
+                                    </tr>
+                                    <tr>
+                                        <th>Sức chứa:</th>
+                                        <td th:text="${room.capacity}"></td>
+                                    </tr>
+                                    <tr>
+                                        <th>Trạng thái:</th>
+                                        <td th:text="${room.status} ? 'Đã thuê' : 'Còn trống'"></td>
+                                    </tr>
+                                </table>
+                            </div>
+
+                        </div>
+                        <div class="card flex-fill">
+                            <div class="card-body">
+                                <h3>Danh sách người đang ở phòng</h3>
+                                <table class="table table-striped">
+                                    <thead>
+                                    <tr>
+                                        <th>Tên</th>
+                                        <th>Email</th>
+                                        <th>SĐT</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr th:each="user : ${room.users}">
+                                        <td th:text="${user.username}"></td>
+                                        <td th:text="${user.email}"></td>
+                                        <td th:text="${user.phone}"></td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(room.users)}">
+                                        <td colspan="3" class="text-center">Phòng hiện chưa có người ở</td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+                            </div>
+
+                        </div>
+                        <div class="card flex-fill">
+                            <div class="card-body">
+                                <h3>Lịch sử thu tiền</h3>
+                                <table class="table table-striped">
+                                    <thead>
+                                    <tr>
+                                        <th>Tháng</th>
+                                        <th>Năm</th>
+                                        <th>Điện tiêu thụ</th>
+                                        <th>Nước tiêu thụ</th>
+                                        <th>Tổng tiền</th>
+                                        <th>Đã thu</th>
+                                        <th>Hành động</th>
+                                    </tr>
+                                    </thead>
+                                    <tbody>
+                                    <tr th:each="history : ${room.histories}">
+                                        <td th:text="${history.month}"></td>
+                                        <td th:text="${history.year}"></td>
+                                        <td th:text="${history.electricUsed}"></td>
+                                        <td th:text="${history.waterUsed}"></td>
+                                        <td th:text="|${#numbers.formatDecimal(history.totalAmount, 0, 'COMMA', 0, 'POINT')} đ|"></td>
+                                        <td>
+                                            <span th:if="${history.paid}" class="text-success">✔</span>
+                                            <span th:if="${!history.paid}" class="text-danger">✘</span>
+                                        </td>
+                                        <td>
+                                            <form th:action="@{'/history/mark-paid/' + ${history.id}}" method="post"
+                                                  th:if="${!history.paid}">
+                                                <button type="submit" class="btn btn-sm btn-primary">Đánh dấu đã thu
+                                                </button>
+                                            </form>
+                                            <span th:if="${history.paid}" class="text-muted">Đã thu</span>
+                                        </td>
+                                    </tr>
+                                    <tr th:if="${#lists.isEmpty(room.histories)}">
+                                        <td colspan="7" class="text-center">Chưa có lịch sử thu tiền</td>
+                                    </tr>
+                                    </tbody>
+                                </table>
+
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+
+            </div>
+        </main>
+        <!-- Modal thêm lịch sử thu tiền -->
+        <div class="modal fade" id="addHistoryModal" tabindex="-1" aria-labelledby="addHistoryModalLabel"
+             aria-hidden="true">
+            <div class="modal-dialog modal-lg">
+                <div class="modal-content">
+                    <form th:action="@{'/history/create/' + ${room.id}}" method="post" th:object="${history}">
+
+                        <div class="modal-header">
+                            <h5 class="modal-title" id="addHistoryModalLabel">Thêm lịch sử thu tiền phòng
+                                [[${room.name}]]</h5>
+                            <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Đóng"></button>
+                        </div>
+
+                        <div class="modal-body">
+                            <div class="row g-3">
+                                <div class="col-md-6">
+                                    <label>Tháng</label>
+                                    <input type="number" th:field="*{month}" class="form-control" min="1" max="12"
+                                           required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label>Năm</label>
+                                    <input type="number" th:field="*{year}" class="form-control" required>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label>Chỉ số điện cũ</label>
+                                    <input type="number" step="0.1" th:field="*{oldElectricNumber}" class="form-control"
+                                           required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label>Chỉ số điện mới</label>
+                                    <input type="number" step="0.1" th:field="*{newElectricNumber}" class="form-control"
+                                           required>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label>Chỉ số nước cũ</label>
+                                    <input type="number" step="0.1" th:field="*{oldWaterNumber}" class="form-control"
+                                           required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label>Chỉ số nước mới</label>
+                                    <input type="number" step="0.1" th:field="*{newWaterNumber}" class="form-control"
+                                           required>
+                                </div>
+
+                                <div class="col-md-6">
+                                    <label>Giá điện (VND/kWh)</label>
+                                    <input type="number" step="100" th:field="*{electricRate}" class="form-control"
+                                           required>
+                                </div>
+                                <div class="col-md-6">
+                                    <label>Giá nước (VND/m³)</label>
+                                    <input type="number" step="100" th:field="*{waterRate}" class="form-control"
+                                           required>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="modal-footer">
+                            <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">Hủy</button>
+                            <button type="submit" class="btn btn-primary">Lưu lịch sử</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+
+        <th:block th:replace="~{fragments/footer :: main-footer}"></th:block>
+    </div>
+</div>
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>

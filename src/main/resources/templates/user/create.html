@@ -1,0 +1,81 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+
+<!-- Kế thừa header -->
+<th:block th:replace="~{fragments/header :: main-header}"></th:block>
+
+<body>
+<div class="wrapper">
+
+    <!-- Kế thừa sidebar -->
+    <th:block th:replace="~{fragments/sidebar :: main-sidebar}"></th:block>
+
+    <div class="main">
+        <!-- Navbar vẫn giữ nguyên hoặc tạo fragment nếu muốn -->
+        <nav class="navbar navbar-expand navbar-light navbar-bg">
+            <!-- Navbar nội dung giống index.html -->
+        </nav>
+
+        <!-- Main content riêng của trang User -->
+        <main class="content">
+            <div class="container-fluid p-0">
+
+                <h1 class="h3"><strong>User</strong> Management</h1>
+                <div th:if="${success}" class="alert alert-success" role="alert">
+                    <p th:text="${success}"></p>
+                </div>
+
+                <div th:if="${error}" class="alert alert-danger" role="alert">
+                    <p th:text="${error}"></p>
+                </div>
+
+
+                <div class="row">
+                    <div class="col-12">
+                        <div class="card flex-fill">
+                            <div class="card-body">
+                                <form th:action="@{/user/create}" th:object="${user}" method="post">
+                                    <div class="mb-3">
+                                        <label>Email</label>
+                                        <input type="email" th:field="*{email}" class="form-control" required>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label>Name</label>
+                                        <input type="text" th:field="*{username}" class="form-control" required>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label>Phone</label>
+                                        <input type="text" th:field="*{phone}" class="form-control" required>
+                                    </div>
+
+                                    <div class="mb-3">
+                                        <label>Room</label>
+                                        <select th:field="*{room}" class="form-select">
+                                            <option value="" disabled selected>-- Chọn phòng --</option>
+                                            <option th:each="room : ${rooms}"
+                                                    th:value="${room.id}"
+                                                    th:text="${room.name}">
+                                            </option>
+                                        </select>
+                                    </div>
+
+                                    <button type="submit" class="btn btn-primary">Create</button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+            </div>
+        </main>
+
+        <!-- Kế thừa footer -->
+        <th:block th:replace="~{fragments/footer :: main-footer}"></th:block>
+    </div>
+</div>
+
+<script th:src="@{/js/app.js}"></script>
+</body>
+</html>
