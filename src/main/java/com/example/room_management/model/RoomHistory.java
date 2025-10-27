@@ -63,4 +63,10 @@ public class RoomHistory {
                         (electricUsed != null ? electricUsed * (electricRate != null ? electricRate : 0.0) : 0.0) +
                         (waterUsed != null ? waterUsed * (waterRate != null ? waterRate : 0.0) : 0.0);
     }
+
+    public Boolean isPaid() {
+        return paid;
+    }
+
+
 }

@@ -8,7 +8,6 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class UserService {
@@ -52,7 +51,7 @@ public class UserService {
     }
 
 
-    public void updateUser(Long id, User user) {
+    public User updateUser(Long id, User user) {
         User existingUser = userRepository.findById(id)
                 .orElseThrow(() -> new RuntimeException("User không tồn tại"));
 
@@ -82,7 +81,7 @@ public class UserService {
         existingUser.setPhone(user.getPhone());
         existingUser.setUsername(user.getUsername());
 
-        userRepository.save(existingUser);
+        return userRepository.save(existingUser);
     }
 
     public void deleteById(Long id) {
